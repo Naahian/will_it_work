@@ -4,7 +4,7 @@
 ![ChromaDB](https://img.shields.io/badge/ChromaDB-FF6B6B?style=flat&logo=chroma&logoColor=white)
 ![Firecrawl](https://img.shields.io/badge/Firecrawl-F2552F?style=flat&logo=firecrawl&logoColor=white)
 
-an agentic system for sme planning to analize whether a new feature or product or change will likely be profitable or fail.
+an agentic system for SME to analize whether a new feature or product or change will likely be profitable or fail.
 
 ## Agent Descriptions
 ### Root Agent — Prompt Parser & Curator
