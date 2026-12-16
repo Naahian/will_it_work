@@ -1,6 +1,5 @@
 # will_it_work
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
-![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat&logo=langchain&logoColor=white)
 ![ChromaDB](https://img.shields.io/badge/ChromaDB-FF6B6B?style=flat&logo=chroma&logoColor=white)
 ![Firecrawl](https://img.shields.io/badge/Firecrawl-F2552F?style=flat&logo=firecrawl&logoColor=white)
 
