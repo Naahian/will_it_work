@@ -1,0 +1,5 @@
+google-genai
+firecrawl-py
+chromadb
+pydantic
+python-dotenv
