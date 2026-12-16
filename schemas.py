@@ -1,5 +1,24 @@
 from pydantic import BaseModel, Field
 
+class SearchResult(BaseModel):
+    research_question: str
+    url: str
+    title: str | None = None
+    description: str | None = None
+
+
+class DiscoveredSource(BaseModel):
+    url: str
+    research_questions: list[str] = Field(default_factory=list)
+    title: str | None = None
+    description: str | None = None
+
+
+class ScrapedSource(DiscoveredSource):
+    markdown: str | None = None
+    error: str | None = None
+
+
 class BusinessBrief(BaseModel):
     proposal:str = Field(
         description="The feature, product or business change being proposed"

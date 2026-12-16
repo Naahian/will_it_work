@@ -1,10 +1,7 @@
 import os
-from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from schemas import BusinessBrief
-
-load_dotenv()
 
 def parse_prompt(prompt:str) -> BusinessBrief:
     if not prompt.strip():
@@ -51,3 +48,5 @@ def parse_prompt(prompt:str) -> BusinessBrief:
         raise RuntimeError("Gemini returned no text response.")
     
     return BusinessBrief.model_validate_json(response.text)
+
+

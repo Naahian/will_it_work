@@ -14,11 +14,15 @@ def updateProgress():
     print(f'checking setup... {progress}%')
     
 
+def checkSetup():
+    print(f'checking setup [{check_count}/{total_checks}]')
+    # 3 checks
+    for name in ["GEMINI_API_KEY", "FIRECRAWL_API_KEY","GEMINI_MODEL"]:
+        if not os.getenv(name):
+            raise RuntimeError(f"Missing {name}. Check your .env file.")
+        updateProgress()
 
-print(f'checking setup [{check_count}/{total_checks}]')
 
-# 3 checks
-for name in ["GEMINI_API_KEY", "FIRECRAWL_API_KEY","GEMINI_MODEL"]:
-    if not os.getenv(name):
-        raise RuntimeError(f"Missing {name}. Check your .env file.")
-    updateProgress()
+
+
+
