@@ -1,4 +1,6 @@
 from pydantic import BaseModel, Field
+from typing import Literal
+
 
 class SearchResult(BaseModel):
     research_question: str
@@ -17,6 +19,56 @@ class DiscoveredSource(BaseModel):
 class ScrapedSource(DiscoveredSource):
     markdown: str | None = None
     error: str | None = None
+
+
+
+class EvidenceItem(BaseModel):
+    claim: str = Field(
+        description="One specific finding supported by the source."
+    )
+
+    source_url: str = Field(
+        description="The URL of the page supporting the claim."
+    )
+
+    supporting_quote: str = Field(
+        description="A short, exact quote from the scraped content."
+    )
+
+    date: str | None = Field(
+        default=None,
+        description=(
+            "Source publication or update date in YYYY-MM-DD format, "
+            "if explicitly available; otherwise null."
+        ),
+    )
+
+    sentiment: Literal[
+        "positive", "negative", "neutral", "mixed"
+    ] = Field(
+        description=(
+            "Whether the finding supports or challenges the proposal, "
+            "or is neutral or mixed."
+        )
+    )
+
+    signal_type: Literal[
+        "competitor_launch",
+        "pricing",
+        "customer_review",
+        "demand",
+        "failure_postmortem",
+        "other",
+    ]
+
+    research_question: str = Field(
+        description="The supplied research question this finding addresses."
+    )
+
+
+class EvidenceBatch(BaseModel):
+    items: list[EvidenceItem] = Field(default_factory=list)
+
 
 
 class BusinessBrief(BaseModel):

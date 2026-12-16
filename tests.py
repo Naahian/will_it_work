@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from check_steup import checkSetup
+from extractor import extractEvidence
 from parser import parse_prompt
 from researcher import *
 from schemas import *
@@ -37,7 +38,7 @@ def testParser():
     print(brief.model_dump_json(indent=2))
 
 
-def testPromptToScrape():   # search per question
+def testPromptToSearch(max_result=3):   # search per question
     prompt = """
     I run a small bakery in Dhaka.
     I want to launch weekly high-protein breakfast boxes
@@ -51,7 +52,7 @@ def testPromptToScrape():   # search per question
     brief = parse_prompt(prompt)
     sources = discoverSources(
         brief,
-        results_per_question=3,
+        results_per_question=max_result,
     )
     Path("discovered_sources.json").write_text(
         json.dumps(
@@ -74,7 +75,7 @@ def testPromptToScrape():   # search per question
     print("\nSaved to discovered_sources.json")
 
 
-def testScraping():
+def testScraping(max_page=5):
     saved_data = json.loads(
         Path("discovered_sources.json").read_text(encoding="utf-8")
     )
@@ -87,7 +88,7 @@ def testScraping():
     if not sources:
         raise RuntimeError("No discovered sources. Run researcher.py first.")
 
-    scraped = scrapeSources(sources, max_pages=5)
+    scraped = scrapeSources(sources, max_pages=max_page)
 
     Path("scraped_sources.json").write_text(
         json.dumps(
@@ -106,8 +107,83 @@ def testScraping():
     print("Saved to scraped_sources.json")
 
 
+def testEvidence():
+    saved_data = json.loads(
+        Path("scraped_sources.json").read_text(encoding="utf-8")
+    )
+
+    sources = [
+        ScrapedSource.model_validate(item)
+        for item in saved_data
+    ]
+    all_items = []
+    outcomes = []
+
+    successful_sources = [
+    source
+    for source in sources
+    if not source.error and source.markdown
+    ]
+
+    for source in successful_sources[:1]:
+        if source.error or not source.markdown:
+            outcomes.append({
+                "url": source.url,
+                "status": "scrape_failed",
+                "evidence_count": 0,
+                "error": source.error or "Empty content",
+            })
+            continue
+
+        print(f"\nExtracting from: {source.url}")
+
+        try:
+            batch = extractEvidence(source)
+        except Exception as exc:
+            print(f"Extraction failed: {type(exc).__name__}")
+
+            outcomes.append({
+                "url": source.url,
+                "status": "extraction_failed",
+                "evidence_count": 0,
+                "error": str(exc),
+            })
+            continue
+
+        all_items.extend(batch.items)
+
+        outcomes.append({
+            "url": source.url,
+            "status": (
+                "evidence_found" if batch.items
+                else "no_accepted_evidence"
+            ),
+            "evidence_count": len(batch.items),
+            "error": None,
+        })
+
+        print(f"Accepted findings: {len(batch.items)}")
+
+    combined = EvidenceBatch(items=all_items)
+
+    Path("evidence.json").write_text(
+        combined.model_dump_json(indent=2),
+        encoding="utf-8",
+    )
+
+    Path("extraction_outcomes.json").write_text(
+        json.dumps(outcomes, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    print(f"\nTotal accepted findings: {len(all_items)}")
+    print("Saved evidence.json and extraction_outcomes.json")
+
+
 
 
 if __name__ == "__main__":
     checkSetup()
-    testScraping()
+    # testPromptToSearch(max_result=4)
+    # testScraping(max_page=10)
+    testEvidence()
